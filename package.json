@@ -2,7 +2,7 @@
   "name": "block-copy",
   "displayName": "Block Copy",
   "description": "Copy a folder tree and readable text file contents as Markdown.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "local",
   "engines": {
     "vscode": "^1.92.0"
@@ -11,7 +11,9 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:blockCopy.copyFolderAsMarkdown"
+    "onCommand:blockCopy.copyFolderAsMarkdown",
+    "onCommand:blockCopy.copyFolderTreeOnly",
+    "onCommand:blockCopy.copyFileAsMarkdown"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -19,6 +21,14 @@
       {
         "command": "blockCopy.copyFolderAsMarkdown",
         "title": "Block Copy: Copy Folder as Markdown"
+      },
+      {
+        "command": "blockCopy.copyFolderTreeOnly",
+        "title": "Block Copy: Copy Folder Tree Only"
+      },
+      {
+        "command": "blockCopy.copyFileAsMarkdown",
+        "title": "Block Copy: Copy File as Markdown"
       }
     ],
     "menus": {
@@ -27,6 +37,16 @@
           "command": "blockCopy.copyFolderAsMarkdown",
           "when": "explorerResourceIsFolder",
           "group": "navigation@99"
+        },
+        {
+          "command": "blockCopy.copyFolderTreeOnly",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@100"
+        },
+        {
+          "command": "blockCopy.copyFileAsMarkdown",
+          "when": "!explorerResourceIsFolder",
+          "group": "navigation@101"
         }
       ]
     },

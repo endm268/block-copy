@@ -20,6 +20,11 @@ export interface SkippedFile {
   reason: string;
 }
 
+export interface FileReadResult {
+  file?: IncludedFile;
+  skipped?: SkippedFile;
+}
+
 export function getConfig(): BlockCopyConfig {
   const config = vscode.workspace.getConfiguration("blockCopy");
 
@@ -35,6 +40,16 @@ export function getConfig(): BlockCopyConfig {
 export function getName(uri: vscode.Uri): string {
   const parts = uri.path.split("/").filter(Boolean);
   return decodeURIComponent(parts[parts.length - 1] ?? uri.path);
+}
+
+export function getWorkspaceRelativePath(uri: vscode.Uri): string {
+  const workspaceFolder = vscode.workspace.getWorkspaceFolder(uri);
+
+  if (!workspaceFolder) {
+    return getName(uri);
+  }
+
+  return vscode.workspace.asRelativePath(uri, false).replace(/\\/g, "/");
 }
 
 export function joinRelativePath(parent: string, name: string): string {

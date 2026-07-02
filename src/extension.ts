@@ -1,13 +1,14 @@
 import * as vscode from "vscode";
+import { copyFileAsMarkdown } from "./commands/copy-file-as-markdown";
 import { copyFolderAsMarkdown } from "./commands/copy-folder-as-markdown";
+import { copyFolderTreeOnly } from "./commands/copy-folder-tree-only";
 
 export function activate(context: vscode.ExtensionContext): void {
-  const disposable = vscode.commands.registerCommand(
-    "blockCopy.copyFolderAsMarkdown",
-    copyFolderAsMarkdown
+  context.subscriptions.push(
+    vscode.commands.registerCommand("blockCopy.copyFolderAsMarkdown", copyFolderAsMarkdown),
+    vscode.commands.registerCommand("blockCopy.copyFolderTreeOnly", copyFolderTreeOnly),
+    vscode.commands.registerCommand("blockCopy.copyFileAsMarkdown", copyFileAsMarkdown)
   );
-
-  context.subscriptions.push(disposable);
 }
 
 export function deactivate(): void {}

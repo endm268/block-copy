@@ -35,6 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getConfig = getConfig;
 exports.getName = getName;
+exports.getWorkspaceRelativePath = getWorkspaceRelativePath;
 exports.joinRelativePath = joinRelativePath;
 exports.getExtension = getExtension;
 exports.isEnvFile = isEnvFile;
@@ -55,6 +56,13 @@ function getConfig() {
 function getName(uri) {
     const parts = uri.path.split("/").filter(Boolean);
     return decodeURIComponent(parts[parts.length - 1] ?? uri.path);
+}
+function getWorkspaceRelativePath(uri) {
+    const workspaceFolder = vscode.workspace.getWorkspaceFolder(uri);
+    if (!workspaceFolder) {
+        return getName(uri);
+    }
+    return vscode.workspace.asRelativePath(uri, false).replace(/\\/g, "/");
 }
 function joinRelativePath(parent, name) {
     return parent ? `${parent}/${name}` : name;

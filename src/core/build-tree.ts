@@ -49,8 +49,8 @@ function appendChildren(node: TreeNode, prefix: string, lines: string[]): void {
 
   children.forEach((child, index) => {
     const isLast = index === children.length - 1;
-    const connector = isLast ? "└─ " : "├─ ";
-    const childPrefix = isLast ? "   " : "│  ";
+    const connector = isLast ? "\u2514\u2500 " : "\u251c\u2500 ";
+    const childPrefix = isLast ? "   " : "\u2502  ";
     const suffix = child.isFile ? "" : "/";
 
     lines.push(`${prefix}${connector}${child.name}${suffix}`);

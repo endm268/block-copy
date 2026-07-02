@@ -34,6 +34,8 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.collectFiles = collectFiles;
+exports.collectTreeFiles = collectTreeFiles;
+exports.readFileIfReadable = readFileIfReadable;
 exports.getRootName = getRootName;
 const vscode = __importStar(require("vscode"));
 const file_utils_1 = require("./file-utils");
@@ -45,6 +47,39 @@ async function collectFiles(rootUri, config) {
     files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
     skipped.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
     return { files, skipped };
+}
+async function collectTreeFiles(rootUri, config) {
+    const files = [];
+    const skipped = [];
+    await walkFolderForTree(rootUri, "", config, files, skipped);
+    files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
+    skipped.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
+    return { files, skipped };
+}
+async function readFileIfReadable(uri, name, relativePath, config) {
+    const ignoreReason = (0, should_ignore_1.getFileIgnoreReason)(name, config);
+    if (ignoreReason) {
+        return { skipped: { relativePath, reason: ignoreReason } };
+    }
+    try {
+        const stat = await vscode.workspace.fs.stat(uri);
+        const maxBytes = config.maxFileSizeKB * 1024;
+        if (stat.type !== vscode.FileType.File) {
+            return { skipped: { relativePath, reason: "not a file" } };
+        }
+        if (stat.size > maxBytes) {
+            return { skipped: { relativePath, reason: "file too large" } };
+        }
+        const bytes = await vscode.workspace.fs.readFile(uri);
+        const content = (0, file_utils_1.decodeUtf8)(bytes);
+        if (content === undefined || (0, file_utils_1.appearsBinary)(content)) {
+            return { skipped: { relativePath, reason: "binary file" } };
+        }
+        return { file: { uri, relativePath, content } };
+    }
+    catch {
+        return { skipped: { relativePath, reason: "file not readable" } };
+    }
 }
 async function walkFolder(folderUri, relativeFolder, config, files, skipped) {
     let entries;
@@ -80,29 +115,70 @@ async function walkFolder(folderUri, relativeFolder, config, files, skipped) {
         }
     }
 }
-async function includeFileIfReadable(uri, name, relativePath, config, files, skipped) {
+async function walkFolderForTree(folderUri, relativeFolder, config, files, skipped) {
+    let entries;
+    try {
+        entries = await vscode.workspace.fs.readDirectory(folderUri);
+    }
+    catch {
+        if (relativeFolder) {
+            skipped.push({ relativePath: `${relativeFolder}/`, reason: "folder not readable" });
+        }
+        return;
+    }
+    entries.sort(([aName, aType], [bName, bType]) => {
+        if (aType !== bType) {
+            return aType === vscode.FileType.Directory ? -1 : 1;
+        }
+        return aName.localeCompare(bName);
+    });
+    for (const [name, type] of entries) {
+        const relativePath = (0, file_utils_1.joinRelativePath)(relativeFolder, name);
+        const childUri = vscode.Uri.joinPath(folderUri, name);
+        if (type === vscode.FileType.Directory) {
+            if ((0, should_ignore_1.shouldIgnoreFolder)(name, config)) {
+                skipped.push({ relativePath: `${relativePath}/`, reason: "ignored folder" });
+            }
+            else {
+                await walkFolderForTree(childUri, relativePath, config, files, skipped);
+            }
+            continue;
+        }
+        if (type === vscode.FileType.File) {
+            const skippedFile = await getTreeFileSkipReason(childUri, name, relativePath, config);
+            if (skippedFile) {
+                skipped.push(skippedFile);
+            }
+            else {
+                files.push({ uri: childUri, relativePath, content: "" });
+            }
+        }
+    }
+}
+async function getTreeFileSkipReason(uri, name, relativePath, config) {
     const ignoreReason = (0, should_ignore_1.getFileIgnoreReason)(name, config);
     if (ignoreReason) {
-        skipped.push({ relativePath, reason: ignoreReason });
-        return;
+        return { relativePath, reason: ignoreReason };
     }
     try {
         const stat = await vscode.workspace.fs.stat(uri);
         const maxBytes = config.maxFileSizeKB * 1024;
         if (stat.size > maxBytes) {
-            skipped.push({ relativePath, reason: "file too large" });
-            return;
+            return { relativePath, reason: "file too large" };
         }
-        const bytes = await vscode.workspace.fs.readFile(uri);
-        const content = (0, file_utils_1.decodeUtf8)(bytes);
-        if (content === undefined || (0, file_utils_1.appearsBinary)(content)) {
-            skipped.push({ relativePath, reason: "binary file" });
-            return;
-        }
-        files.push({ uri, relativePath, content });
     }
     catch {
-        skipped.push({ relativePath, reason: "file not readable" });
+        return { relativePath, reason: "file not readable" };
+    }
+    return undefined;
+}
+async function includeFileIfReadable(uri, name, relativePath, config, files, skipped) {
+    const result = await readFileIfReadable(uri, name, relativePath, config);
+    if (result.file) {
+        files.push(result.file);
+    }
+    if (result.skipped) {
+        skipped.push(result.skipped);
     }
 }
 function getRootName(rootUri) {

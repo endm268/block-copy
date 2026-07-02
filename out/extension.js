@@ -36,10 +36,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.activate = activate;
 exports.deactivate = deactivate;
 const vscode = __importStar(require("vscode"));
+const copy_file_as_markdown_1 = require("./commands/copy-file-as-markdown");
 const copy_folder_as_markdown_1 = require("./commands/copy-folder-as-markdown");
+const copy_folder_tree_only_1 = require("./commands/copy-folder-tree-only");
 function activate(context) {
-    const disposable = vscode.commands.registerCommand("blockCopy.copyFolderAsMarkdown", copy_folder_as_markdown_1.copyFolderAsMarkdown);
-    context.subscriptions.push(disposable);
+    context.subscriptions.push(vscode.commands.registerCommand("blockCopy.copyFolderAsMarkdown", copy_folder_as_markdown_1.copyFolderAsMarkdown), vscode.commands.registerCommand("blockCopy.copyFolderTreeOnly", copy_folder_tree_only_1.copyFolderTreeOnly), vscode.commands.registerCommand("blockCopy.copyFileAsMarkdown", copy_file_as_markdown_1.copyFileAsMarkdown));
 }
 function deactivate() { }
 //# sourceMappingURL=extension.js.map
