@@ -1,0 +1,105 @@
+{
+  "name": "block-copy",
+  "displayName": "Block Copy",
+  "description": "Copy a folder tree and readable text file contents as Markdown.",
+  "version": "0.1.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.92.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:blockCopy.copyFolderAsMarkdown"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "blockCopy.copyFolderAsMarkdown",
+        "title": "Block Copy: Copy Folder as Markdown"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "blockCopy.copyFolderAsMarkdown",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@99"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Block Copy",
+      "properties": {
+        "blockCopy.includeEnvFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include .env files in copied Markdown output."
+        },
+        "blockCopy.maxFileSizeKB": {
+          "type": "number",
+          "default": 1024,
+          "minimum": 1,
+          "description": "Maximum individual file size to include, in KB."
+        },
+        "blockCopy.maxTotalCharacters": {
+          "type": "number",
+          "default": 500000,
+          "minimum": 1,
+          "description": "Warn before copying when generated Markdown exceeds this character count."
+        },
+        "blockCopy.excludeFolders": {
+          "type": "array",
+          "default": [
+            "node_modules",
+            ".git",
+            ".next",
+            "dist",
+            "build",
+            "coverage",
+            ".cache",
+            ".turbo",
+            ".vercel",
+            "__pycache__",
+            ".venv",
+            "venv",
+            "vendor",
+            ".idea",
+            ".vscode"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Folder names to exclude when scanning."
+        },
+        "blockCopy.excludeFiles": {
+          "type": "array",
+          "default": [
+            "package-lock.json",
+            "pnpm-lock.yaml",
+            "yarn.lock",
+            "composer.lock",
+            "poetry.lock"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "File names to exclude when scanning."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/vscode": "^1.92.0",
+    "@vscode/vsce": "^3.9.2",
+    "typescript": "^5.5.4"
+  }
+}
